@@ -146,14 +146,18 @@
     writeData(data);
   }
 
-  let writeTimer = null;
-  function scheduleWrite() {
-    clearTimeout(writeTimer);
-    writeTimer = setTimeout(() => {
+  // Saves local changes, then applies synced links to tabs that were not open
+  // (or not loaded) when the links arrived, e.g. tabs that Zen Sync brings in
+  // after the pref. Saving first keeps a fresh local edit from being reverted.
+  let syncTimer = null;
+  function scheduleSync() {
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(() => {
       try {
         collectLocal();
+        applyRemote();
       } catch (e) {
-        console.error(LOG, "failed to save tree", e);
+        console.error(LOG, "failed to sync tree", e);
       }
     }, WRITE_DELAY);
   }
@@ -219,15 +223,17 @@
       return;
     }
 
-    new MutationObserver(scheduleWrite).observe(gBrowser.tabContainer, {
+    new MutationObserver(scheduleSync).observe(gBrowser.tabContainer, {
       subtree: true,
       attributes: true,
       attributeFilter: ["ztt-parent", "ztt-collapsed"],
     });
-    gBrowser.tabContainer.addEventListener("TabClose", scheduleWrite);
+    for (const type of ["TabOpen", "TabClose", "SSTabRestored"]) {
+      gBrowser.tabContainer.addEventListener(type, scheduleSync);
+    }
     gBrowser.addTabsProgressListener({
       onLocationChange(browser, webProgress) {
-        if (webProgress.isTopLevel) scheduleWrite();
+        if (webProgress.isTopLevel) scheduleSync();
       },
     });
 
@@ -237,7 +243,7 @@
     // Pull in what other computers saved, then publish this computer's tree.
     applyRemote();
     snapshotKnown();
-    scheduleWrite();
+    scheduleSync();
   }
 
   // Zen Tree Tabs starts after Zen's own startup; wait for it.
