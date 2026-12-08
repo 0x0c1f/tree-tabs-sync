@@ -1,0 +1,17 @@
+{
+  "id": "tree-tabs-sync",
+  "name": "Tree Tabs Sync",
+  "description": "Companion to Zen Tree Tabs: syncs your tab trees between computers through Zen Sync, matching tabs by URL.",
+  "homepage": "https://github.com/0x0c1f/tree-tabs-sync",
+  "author": "0x0c1f",
+  "version": "1.0.0",
+  "scripts": {
+    "tree-tabs-sync.uc.js": {
+      "include": ["chrome://browser/content/browser.xhtml"]
+    }
+  },
+  "readme": "README.md",
+  "tags": ["tabs", "tree", "sync"],
+  "createdAt": "2026-12-07",
+  "updatedAt": "2026-12-07"
+}
